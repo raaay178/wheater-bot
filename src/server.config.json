@@ -1,0 +1,18 @@
+{
+  "PORT": 3000,
+  "VRSID": "106",
+  "ROUTER_PREFIX": "/",
+  "HEADER_KEY": [
+    "user-agent",
+    "sid",
+    "code",
+    "sat",
+    "Content-Type",
+    "Origin",
+    "X-Requested-With",
+    "Accept",
+    "X-Access-Token",
+    "Cookie",
+    "x-xsrf-token"
+  ]
+}
