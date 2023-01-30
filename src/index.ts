@@ -97,12 +97,13 @@ const main = async () => {
     type DateType = keyof typeof areaData
 
     const today = dayjs().format('MM/DD')
+    const yesterday = dayjs(today).subtract(1, 'day').format('MM/DD')
     let yesterdayData = ''
     const lastDay72hData = JSON.parse(JSON.stringify(LastDay72hData))
     if (testArea in lastDay72hData) {
       if (today in lastDay72hData[testArea]) {
         console.log(`${today} in LastDay72hData`)
-        const yesterday = dayjs(today).subtract(1, 'day').format('MM/DD')
+        // const yesterday = dayjs(today).subtract(1, 'day').format('MM/DD')
         // const data = lastDay72hData[testArea][today as DateType]
         yesterdayData = lastDay72hData[testArea][yesterday as DateType]
         // console.log(yesterdayData)
@@ -136,8 +137,31 @@ const main = async () => {
     html += `縣市：${locationsName}</br>`
     Object.keys(Data).map(area => {
       const areaData = Data[area]
+      // console.log(typeof yesterdayData)
+      // console.log(yesterdayData)
+      const diffTH =
+        Math.max(...Data[area][today].map(p => p.T)) -
+        Math.max(...LastDay72hData[area as AreaType][yesterday as DateType].map(p => p.T))
+      console.log(
+        'area:' +
+          area +
+          Math.max(...Data[area][today].map(p => p.T)) +
+          ' ' +
+          Math.max(...LastDay72hData[area as AreaType][yesterday as DateType].map(p => p.T))
+      )
+      console.log(
+        'area:' +
+          area +
+          Math.min(...Data[area][today].map(p => p.T)) +
+          ' ' +
+          Math.min(...LastDay72hData[area as AreaType][yesterday as DateType].map(p => p.T))
+      )
+      const diffTL =
+        Math.min(...Data[area][today].map(p => p.T)) -
+        Math.min(...LastDay72hData[area as AreaType][yesterday as DateType].map(p => p.T))
       html += `行政區：${area}</br>`
       html += `說明：${area}未來72小時天氣預報</br>`
+      html += `明日溫度差：高溫${diffTH} 低溫${diffTL}</br>`
       // for
       Object.keys(areaData).map(date => {
         html += `<div class='item'>日期：${date}</div>`
@@ -163,8 +187,8 @@ const main = async () => {
     })
 
     // console.log(html)
-    // const to = 'ray.liu@accuhit.net'
-    const to = 'wish810519@hotmail.com'
+    const to = 'ray.liu@accuhit.net'
+    // const to = 'wish810519@hotmail.com'
     const subject = '今日天氣'
     const mailSetting = { to, subject, html }
     const rs = await sendMail(mailSetting)
