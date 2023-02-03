@@ -113,46 +113,23 @@ const main = async () => {
       filename: 'oneWeekData.json',
       dataString: JSON.stringify(saveOneWeekData)
     })
-    let slackMsg = ''
-    let html = ''
-    html += `
-    <style>
-      .table {
-        display: flex;
-        border: solid 0.5px #ffaa55;
-        font-size: 0.5em;
-      }
-      .item div {
-        display: block;
-        padding: 5px;
-        border: solid 0.5px #ffaa55;
-      }
-      .item-title div{
-        width: 30px;
-        border: solid 0.5px #ffaa55;
-      }
-      .colder {
-        color: #5050ff
-      }
-      .hotter {
-        color: #ff5050;
-      }
-    </style>
-    `
+    const today = dayjs().format('MM/DD')
+    const tomorrow = dayjs().add(1, 'day').format('MM/DD')
+    let slackMsg = `--------------${today}--------------\r\n`
+
     //拷貝一份一週天氣資料
     const areaReportData = Object.assign({}, saveOneWeekData)
     //僅保留今明兩日資料
     Object.keys(saveOneWeekData).map(area => {
       const areaData = areaReportData[area as AreaType]
-      const today = dayjs().format('MM/DD')
-      const tomorrow = dayjs().add(1, 'day').format('MM/DD')
       Object.keys(areaData).map(date => {
         if (date !== today && date !== tomorrow) {
           delete areaData[date as DateType]
         }
       })
     })
-    html += `縣市：${locationsName}</br>`
+
+    slackMsg += `縣市：${locationsName} \r\n`
     //迴圈顯示行政區天氣比較資料
     Object.keys(areaReportData).map(area => {
       const areaData = areaReportData[area as AreaType]
@@ -164,56 +141,34 @@ const main = async () => {
       const tomorrowTL = Math.min(...tomorrowT)
       const diffTH = tomorrowTH - Math.max(...todayT)
       const diffTL = tomorrowTL - Math.min(...todayT)
-      const diffTHClass = diffTH < 0 ? 'colder' : 'hotter'
-      const diffTLClass = diffTL < 0 ? 'colder' : 'hotter'
+      const diffTHIcon = diffTH === 0 ? '😑' : diffTH < 0 ? '🥶' : '🥵'
+      const diffTLIcon = diffTL === 0 ? '😑' : diffTL < 0 ? '🥶' : '🥵'
       // console.log(`today=${today} tomorrow=${tomorrow}`)
       // console.log('高溫差:' + area + tomorrowTH + ' ' + Math.max(...todayT))
       // console.log('低溫差:' + area + tomorrowTL + ' ' + Math.min(...todayT))
-      slackMsg += `行政區：${area}
-      說明：${area}今明兩天天氣預報，溫差比較
-      明日溫度差：高溫${tomorrowTH}(${diffTH}) 低溫${tomorrowTL}(${diffTL})`
+      slackMsg += `行政區：${area}\r\n`
+      slackMsg += `說明：${area}今明兩天天氣預報，溫差比較\r\n`
+      slackMsg += `明日溫度差：高溫${tomorrowTH}${diffTHIcon}(${diffTH}) 低溫${tomorrowTL}${diffTLIcon}(${diffTL})`
 
-      html += `行政區：${area}</br>`
-      html += `說明：${area}今明兩天天氣預報，溫差比較</br>`
-      html += `明日溫度差：高溫${tomorrowTH}<a class='${diffTHClass}'>(${diffTH})</a> 低溫${tomorrowTL}<a class='${diffTLClass}'>(${diffTL})</a></br>`
       // for
       Object.keys(areaData).map(date => {
-        slackMsg += `
-        日期：${date}
-        時段:
-        體感溫度:
-        氣溫:
-        降雨機率:
-        `
-        html += `<div class='item'>日期：${date}</div>`
-        html += `<div class='table'>`
-        html += `<div class='item item-title'>`
-        html += `<div>時段</div>`
-        html += `<div>體感溫度</div>`
-        html += `<div>氣溫</div>`
-        html += `<div>降雨機率</div>`
-        html += `</div>`
         const oneDayData = areaData[date as DateType]
-        oneDayData.map(item => {
-          const { time, AT, T, PoP6h } = item
-          html += `<div class='item'>`
-          html += `<div>${time}</div>`
-          html += `<div>${AT}°C</div>`
-          html += `<div>${T}°C</div>`
-          html += `<div>${PoP6h}%</div>`
-          html += `</div>`
-        })
-        html += `</div>`
+        slackMsg += `
+          日期：${date}
+          體感溫度: ${Math.min(...oneDayData.map(p => p.AT))} - ${Math.max(
+          ...oneDayData.map(p => p.AT)
+        )} °C
+          氣溫: ${Math.min(...oneDayData.map(p => p.T))} - ${Math.max(
+          ...oneDayData.map(p => p.T)
+        )} °C
+          降雨機率: ${Math.min(...oneDayData.map(p => p.PoP6h))} - ${Math.max(
+          ...oneDayData.map(p => p.PoP6h)
+        )} %
+        `
       })
+      slackMsg += `--------我是分隔線--------\r\n`
     })
-    html += `</br>`
 
-    // console.log(html)
-    // const to = 'ray.liu@accuhit.net'
-    const to = 'wish810519@hotmail.com'
-    const subject = '今日天氣'
-    const mailSetting = { to, subject, html }
-    // const rs = await sendMail(mailSetting)
     const { status, data } = await sendMsg(slackMsg)
     console.log(status + data)
     //紀錄log
