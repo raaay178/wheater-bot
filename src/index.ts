@@ -2,6 +2,7 @@ import { exit } from 'process'
 import { end, init, setCache, setLog } from '@utils/tools'
 import path from 'path'
 import { sendMail } from '@services/sendMail'
+import { sendMsg } from '@services/sendSlack'
 import dayjs from 'dayjs'
 
 //設定跨腳本全域變數,執行檔名紀錄log使用
@@ -112,7 +113,7 @@ const main = async () => {
       filename: 'oneWeekData.json',
       dataString: JSON.stringify(saveOneWeekData)
     })
-
+    let slackMsg = ''
     let html = ''
     html += `
     <style>
@@ -168,12 +169,22 @@ const main = async () => {
       // console.log(`today=${today} tomorrow=${tomorrow}`)
       // console.log('高溫差:' + area + tomorrowTH + ' ' + Math.max(...todayT))
       // console.log('低溫差:' + area + tomorrowTL + ' ' + Math.min(...todayT))
+      slackMsg += `行政區：${area}
+      說明：${area}今明兩天天氣預報，溫差比較
+      明日溫度差：高溫${tomorrowTH}(${diffTH}) 低溫${tomorrowTL}(${diffTL})`
 
       html += `行政區：${area}</br>`
       html += `說明：${area}今明兩天天氣預報，溫差比較</br>`
       html += `明日溫度差：高溫${tomorrowTH}<a class='${diffTHClass}'>(${diffTH})</a> 低溫${tomorrowTL}<a class='${diffTLClass}'>(${diffTL})</a></br>`
       // for
       Object.keys(areaData).map(date => {
+        slackMsg += `
+        日期：${date}
+        時段:
+        體感溫度:
+        氣溫:
+        降雨機率:
+        `
         html += `<div class='item'>日期：${date}</div>`
         html += `<div class='table'>`
         html += `<div class='item item-title'>`
@@ -202,7 +213,9 @@ const main = async () => {
     const to = 'wish810519@hotmail.com'
     const subject = '今日天氣'
     const mailSetting = { to, subject, html }
-    const rs = await sendMail(mailSetting)
+    // const rs = await sendMail(mailSetting)
+    const { status, data } = await sendMsg(slackMsg)
+    console.log(status + data)
     //紀錄log
     setLog('log content')
   } catch (error) {
