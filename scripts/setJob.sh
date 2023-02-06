@@ -1,0 +1,1 @@
+honup `TZ=Asia/Taipei npm run run-job src/tools/cron.js 2>&1 >> cron.log` &

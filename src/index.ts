@@ -3,7 +3,7 @@ import { end, init, setCache, setLog } from '@utils/tools'
 import path from 'path'
 import { sendMail } from '@services/sendMail'
 import { sendMsg } from '@services/sendSlack'
-import dayjs from 'dayjs'
+import dayjs from '@utils/dayjs'
 
 //設定跨腳本全域變數,執行檔名紀錄log使用
 process.env.filename = path.basename(__filename)

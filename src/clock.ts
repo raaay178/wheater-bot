@@ -1,4 +1,4 @@
-import dayjs from 'dayjs'
+import dayjs from '@utils/dayjs'
 import { exit } from 'process'
 
 const delay = (sec: number): Promise<void> => {
