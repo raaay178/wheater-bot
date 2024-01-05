@@ -20,7 +20,7 @@ import OneWeekData from '../cache/oneWeekData.json'
 const main = async () => {
   //批次主要執行邏輯在這
   try {
-    const url = 'https://opendata.cwb.gov.tw/api/v1/rest/datastore/F-D0047-061'
+    const url = 'https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-D0047-061'
     //doSomething
     const axiosConfig: AxiosRequestConfig = {
       method: 'GET',
